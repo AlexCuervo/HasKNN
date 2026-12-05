@@ -1,3 +1,14 @@
 issues/
 propuesta.txt
 doc.md
+
+# Archivos compilados de GHC
+*.o
+*.hi
+*.exe
+hasknn.exe
+
+# Cabal / Stack (por si se usa en el futuro)
+dist/
+build/
+.ghc.environment.*
