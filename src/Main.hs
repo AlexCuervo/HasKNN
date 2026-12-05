@@ -5,7 +5,7 @@
 module Main where
 
 import System.IO (hFlush, stdout)
-import DataAccess (parsearCSV, dividirDataset)
+import DataAccess (parsearCSV, dividirDatasetConBarajo)
 import Evaluation (evaluarModelo)
 import Domain (ResultadoEvaluacion(..))
 
@@ -24,7 +24,7 @@ runProgram = do
   let k = read kStr :: Int
   contenido <- readFile ruta
   let datos = parsearCSV contenido
-  let (entrenamiento, prueba) = dividirDataset 0.8 datos
+  let (entrenamiento, prueba) = dividirDatasetConBarajo 42 0.8 datos
   let resultado = evaluarModelo k entrenamiento prueba
   putStrLn "--- Evaluation report ---"
   putStrLn ("Total samples tested: " ++ show (totalMuestras resultado))

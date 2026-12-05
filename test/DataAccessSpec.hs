@@ -11,8 +11,9 @@
 module DataAccessSpec where
 
 import Domain
-import DataAccess
+import DataAccess (barajarDeterminista, dividirDataset, parsearCSV)
 import Control.Monad (when)
+import Data.List (sort)
 
 -- | Resultado de una prueba individual.
 data TestResult = TestResult
@@ -218,6 +219,70 @@ testContenidoExactoDividir = do
     }
 
 -- ============================================================
+-- BARAJARDETERMINISTA
+-- ============================================================
+
+-- | Prueba: misma semilla produce el mismo resultado (determinismo puro).
+testBarajarDeterministaMismaSemilla :: IO TestResult
+testBarajarDeterministaMismaSemilla = do
+  let lista = [1..10]
+  let r1 = barajarDeterminista 42 lista
+  let r2 = barajarDeterminista 42 lista
+  let pasa = r1 == r2
+  return TestResult
+    { testNombre = "barajarDeterminista: misma semilla produce mismo resultado"
+    , testPasa = pasa
+    , testEsperado = "resultados idénticos"
+    , testObtenido = if pasa
+                       then "iguales: " ++ show r1
+                       else show r1 ++ " vs " ++ show r2
+    }
+
+-- | Prueba: semillas diferentes producen resultados diferentes (usualmente).
+testBarajarDeterministaSemillaDiferente :: IO TestResult
+testBarajarDeterministaSemillaDiferente = do
+  let lista = [1..20]
+  let r1 = barajarDeterminista 1 lista
+  let r2 = barajarDeterminista 2 lista
+  let pasa = r1 /= r2
+  return TestResult
+    { testNombre = "barajarDeterminista: semilla diferente produce resultado diferente"
+    , testPasa = pasa
+    , testEsperado = "resultados diferentes"
+    , testObtenido = if pasa
+                       then "diferentes"
+                       else "iguales (improbable): " ++ show r1
+    }
+
+-- | Prueba: la longitud se preserva tras el barajado.
+testBarajarDeterministaLongitud :: IO TestResult
+testBarajarDeterministaLongitud = do
+  let lista = [1..15]
+  let resultado = barajarDeterminista 99 lista
+  let pasa = length resultado == length lista
+  return TestResult
+    { testNombre = "barajarDeterminista: se preserva la longitud"
+    , testPasa = pasa
+    , testEsperado = show (length lista) ++ " elementos"
+    , testObtenido = show (length resultado) ++ " elementos"
+    }
+
+-- | Prueba: todos los elementos están presentes (sin duplicados ni faltantes).
+testBarajarDeterministaElementosPresentes :: IO TestResult
+testBarajarDeterministaElementosPresentes = do
+  let lista = [1..12]
+  let resultado = barajarDeterminista 7 lista
+  let pasa = sort resultado == sort lista
+  return TestResult
+    { testNombre = "barajarDeterminista: todos los elementos presentes (multiset igual)"
+    , testPasa = pasa
+    , testEsperado = "mismos elementos que la entrada"
+    , testObtenido = if pasa
+                       then "OK"
+                       else "entrada=" ++ show (sort lista) ++ ", salida=" ++ show (sort resultado)
+    }
+
+-- ============================================================
 -- RUNNERS
 -- ============================================================
 
@@ -256,6 +321,20 @@ runDividirDatasetTests = do
   mapM_ imprimirResultado r1
   return (r1 ++ [r2, r3])
 
+-- | Ejecuta todas las pruebas de barajarDeterminista.
+runBarajarDeterministaTests :: IO [TestResult]
+runBarajarDeterministaTests = do
+  putStrLn "=== Pruebas de barajarDeterminista ==="
+  r1 <- testBarajarDeterministaMismaSemilla
+  imprimirResultado r1
+  r2 <- testBarajarDeterministaSemillaDiferente
+  imprimirResultado r2
+  r3 <- testBarajarDeterministaLongitud
+  imprimirResultado r3
+  r4 <- testBarajarDeterministaElementosPresentes
+  imprimirResultado r4
+  return [r1, r2, r3, r4]
+
 -- | Ejecuta todas las pruebas del módulo DataAccess.
 runDataAccessTests :: IO ()
 runDataAccessTests = do
@@ -265,10 +344,16 @@ runDataAccessTests = do
   putStrLn ""
   res2 <- runDividirDatasetTests
   putStrLn ""
-  let total = length res1 + length res2
-  let pasadas = length (filter testPasa (res1 ++ res2))
+  res3 <- runBarajarDeterministaTests
+  putStrLn ""
+  let total = length res1 + length res2 + length res3
+  let pasadas = length (filter testPasa (res1 ++ res2 ++ res3))
   let fallidas = total - pasadas
   putStrLn (">>> Resultado: " ++ show pasadas ++ "/" ++ show total ++ " pruebas pasadas")
   if fallidas == 0
     then putStrLn ">>> ¡Todas las pruebas pasaron!"
     else putStrLn (">>> ATENCIÓN: " ++ show fallidas ++ " prueba(s) fallaron.")
+
+-- | Punto de entrada para ejecutar las pruebas como ejecutable independiente.
+main :: IO ()
+main = runDataAccessTests
