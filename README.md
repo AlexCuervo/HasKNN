@@ -192,7 +192,7 @@ If the command is not recognized, GHC is not in your PATH (see step 6c).
 Copy the `HasKNN/` folder to your machine or clone the repository if versioned. Navigate to the project root (the folder containing `src/`, `test/`, `data/`, `doc.md`, and this `README.md`):
 
 ```powershell
-cd C:\cuervo\UNI\PROJECTS\Declarative\HasKNN
+cd HasKNN
 ```
 
 ### 6c. Add GHC to PATH
@@ -293,20 +293,7 @@ Repeat for each spec (`GeometrySpec.hs`, `KnnSpec.hs`, `DataAccessSpec.hs`, `Eva
 
 ---
 
-## 8. Declarative concepts verification matrix
-
-The following matrix is extracted from section 4 of `doc.md` (Technical Specification and Software Architecture) and verifies that each declarative programming concept has its counterpart in the implemented design.
-
-| Declarative Concept | Status | Implemented design element |
-|---------------------|--------|----------------------------|
-| **Algebraic Data Types (ADTs)** | ✅ Met | `Muestra`, `Vecino`, and `ResultadoEvaluacion` types defined as `data` with records in `src/Domain.hs` |
-| **Higher-Order Functions** | ✅ Met | `map`, `zipWith`, `filter`, `foldr`/`foldl'` used in `Geometry.hs`, `Knn.hs`, `DataAccess.hs`, and `Evaluation.hs` |
-| **Lazy Evaluation** | ✅ Met | Composition `take k . sortOn distanciaCalculada` in `obtenerKVecinos` (`src/Knn.hs`) |
-| **Referential Transparency** | ✅ Met | Pure calculation engine; only `src/Main.hs` performs IO |
-
----
-
-## 9. Known risks and limitations
+## 8. Known risks and limitations
 
 1. **Deterministic 80/20 split:** `dividirDataset` takes the first rows as training and the last rows as testing, without random shuffle. If the dataset is sorted by class, the test set may not be representative and accuracy may vary greatly between executions.
 
@@ -324,6 +311,3 @@ The following matrix is extracted from section 4 of `doc.md` (Technical Specific
 
 8. **Platform:** execution instructions are oriented to Windows/PowerShell. On Linux or macOS steps are equivalent but `.exe` is omitted and path separator is `/`.
 
----
-
-*Documentation generated for the HasKNN project.*
